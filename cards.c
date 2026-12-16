@@ -63,3 +63,26 @@ void displayHand(card hand[], int size){
     printf("Total: %d\n", calculateTotal(hand, size));
 }
 
+// Calculates the total value of a hand
+int calculateTotal(card hand[], int size){
+    int total = 0;
+    int aces = 0;
+
+    for (int i = 0; i < size; i++){
+        total += hand[i].value;
+
+        if (strcmp(hand[i].name, "Ace") == 0)
+        {
+            aces++;
+        }
+    }
+
+    // Aces initially count as 11.
+    // Changes an Ace to 1 if the total exceeds 21.
+    while (total > 21 && aces > 0){
+        total -= 10;
+        aces--;
+    }
+
+    return total;
+}
