@@ -1,10 +1,12 @@
+
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
+#include <time.h>
 #include "cards.h"
 
-//gets user input using fgets
-int getInput(){
+//Gets user input using fgets
+int getInput()
+{
     char input[50];
 
     if (fgets(input, sizeof(input), stdin) == NULL)
@@ -15,14 +17,244 @@ int getInput(){
     return atoi(input);
 }
 
-int main(){
+// Loads the players balance
+int loadBalance()
+{
+    FILE *file;
+    char input[50];
+    int balance = 500;
 
-    //declares the ints.
+    file = fopen("balance.txt", "r");
+
+    if (file != NULL)
+    {
+        if (fgets(input, sizeof(input), file) != NULL)
+        {
+            balance = atoi(input);
+        }
+
+        fclose(file);
+    }
+
+    return balance;
+}
+
+// Saves the players balance
+void saveBalance(int balance)
+{
+    FILE *file;
+
+    file = fopen("balance.txt", "w");
+
+    if (file != NULL)
+    {
+        fprintf(file, "%d\n", balance);
+        fclose(file);
+    }
+    else
+    {
+        printf("Could not save balance.\n");
+    }
+}
+
+int main()
+{
+    srand(time(NULL));
+
+    //Allocates memory for the deck
+    card *deck = malloc(52 * sizeof(card));
+
+    if (deck == NULL)
+    {
+        printf("Memory allocation failed.\n");
+        return 1;
+    }
+
+    card playerHand[52];
+    card dealerHand[52];
+
+    int balance = loadBalance();
+    int bet;
+    int choice;
+    int deckPosition;
+    int playerCards;
+    int dealerCards;
     int playerTotal;
     int dealerTotal;
-    int balance = 1000;
-    int bet;
 
+    int playing = 1;
+    int playerTurn;
 
+    createDeck(deck);
 
+    printf("Welcome to Blackjack!\n");
+
+    while (playing == 1 && balance > 0)
+    {
+        printf("\nCurrent balance: $%d\n", balance);
+
+        // Player places a bet
+        printf("Enter your bet: $");
+        bet = getInput();
+
+        while (bet <= 0 || bet > balance)
+        {
+            printf("Invalid bet. Enter another amount: $");
+            bet = getInput();
+        }
+
+        // Shuffle deck and reset round
+        shuffleDeck(deck);
+
+        deckPosition = 0;
+        playerCards = 0;
+        dealerCards = 0;
+
+        // Deal two cards to player and dealer
+        playerHand[playerCards] = deck[deckPosition++];
+        playerCards++;
+
+        dealerHand[dealerCards] = deck[deckPosition++];
+        dealerCards++;
+
+        playerHand[playerCards] = deck[deckPosition++];
+        playerCards++;
+
+        dealerHand[dealerCards] = deck[deckPosition++];
+        dealerCards++;
+
+        // Display player's cards
+        printf("\nYour hand:\n");
+        displayHand(playerHand, playerCards);
+
+        // Display dealer's first card
+        printf("\nDealer's hand:\n");
+        displayCard(dealerHand[0]);
+        printf("[Hidden Card]\n");
+
+        // Player's turn
+        playerTotal = calculateTotal(playerHand, playerCards);
+        playerTurn = 1;
+
+        while (playerTotal < 21 && playerTurn == 1)
+        {
+            printf("\nYour total: %d\n", playerTotal);
+
+            printf("1. Hit\n");
+            printf("2. Stand\n");
+            printf("Choose: ");
+
+            choice = getInput();
+
+            if (choice == 1)
+            {
+                // Deal another card
+                playerHand[playerCards] = deck[deckPosition++];
+                playerCards++;
+
+                printf("\nYou drew:\n");
+                displayCard(playerHand[playerCards - 1]);
+
+                playerTotal = calculateTotal(playerHand, playerCards);
+            }
+            else if (choice == 2)
+            {
+                playerTurn = 0;
+            }
+            else
+            {
+                printf("Invalid choice.\n");
+            }
+        }
+
+        // Check if player busted
+        if (playerTotal > 21)
+        {
+            printf("\nYou busted!\n");
+            balance -= bet;
+        }
+        else
+        {
+            // Dealer's turn
+            printf("\nDealer's hand:\n");
+            displayHand(dealerHand, dealerCards);
+
+            dealerTotal = calculateTotal(dealerHand, dealerCards);
+
+            // Dealer must hit until reaching 17
+            while (dealerTotal < 17)
+            {
+                dealerHand[dealerCards] = deck[deckPosition++];
+                dealerCards++;
+
+                printf("\nDealer drew:\n");
+                displayCard(dealerHand[dealerCards - 1]);
+
+                dealerTotal = calculateTotal(dealerHand, dealerCards);
+            }
+
+            // Display final hands
+            printf("\nYour final hand:\n");
+            displayHand(playerHand, playerCards);
+
+            printf("\nDealer's final hand:\n");
+            displayHand(dealerHand, dealerCards);
+
+            // Determine winner
+            if (dealerTotal > 21)
+            {
+                printf("\nDealer busted! You win!\n");
+                balance += bet;
+            }
+            else if (playerTotal > dealerTotal)
+            {
+                printf("\nYou win!\n");
+                balance += bet;
+            }
+            else if (playerTotal < dealerTotal)
+            {
+                printf("\nDealer wins!\n");
+                balance -= bet;
+            }
+            else
+            {
+                printf("\nIt's a tie!\n");
+            }
+        }
+
+        // Save balance after each round
+        saveBalance(balance);
+
+        printf("\nYour new balance: $%d\n", balance);
+
+        // Ask if player wants another round
+        if (balance > 0)
+        {
+            printf("\nPlay another round?\n");
+            printf("1. Yes\n");
+            printf("2. No\n");
+            printf("Choose: ");
+
+            choice = getInput();
+
+            if (choice != 1)
+            {
+                playing = 0;
+            }
+        }
+        else
+        {
+            printf("\nYou ran out of money!\n");
+        }
+    }
+
+    // Save balance before exiting
+    saveBalance(balance);
+
+    // Free allocated memory
+    free(deck);
+
+    printf("\nThanks for playing Blackjack!\n");
+
+    return 0;
 }
