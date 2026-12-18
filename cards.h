@@ -4,8 +4,8 @@
 //structure for a singular card
 typedef struct{
     char suit[10];
-    char name[10];
-    char value;
+    char name[20];
+    int value;
 
 } card;
 

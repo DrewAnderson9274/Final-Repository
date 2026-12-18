@@ -8,15 +8,15 @@
 void createDeck(card deck[]){
 
     char suit[4][10] = {
-        "Hearts" "Spades" "Diamonds" "Clubs"
+        "Hearts", "Spades", "Diamonds", "Clubs"
     };
 
     char name[13][20] = {
-        "ace of" "2" "3" "4" "5" "6" "7" "8" "9" "10" "Jack of" "Queen of" "King of"
+        "Ace", "2", "3", "4", "5", "6", "7", "8", "9", "10", "Jack", "Queen", "King",
     };
     
-    char value[14] = {
-        "1" "2" "3" "4" "5" "6" "7" "8" "9" "10" "10" "10" "10" "10" "11"
+    int value[13] = { 
+    11, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10
     };
     
     int position = 0;
