@@ -107,7 +107,7 @@ void showScoreboard(){
         fclose(file);
     }
 
-    printf("=======================\n");
+    printf("===============================================\n");
 }
 
 // Saves the players balance
@@ -125,10 +125,11 @@ void saveBalance(int balance){
     }
 }
 
+
 int main(){
     srand(time(NULL));
 
-    //Allocates memory for the deck
+    // Allocates memory for the deck
     card *deck = malloc(52 * sizeof(card));
 
     if (deck == NULL){
@@ -139,167 +140,273 @@ int main(){
     card playerHand[52];
     card dealerHand[52];
 
-    int balance = loadBalance();
+    int balance;
     int bet;
     int choice;
+    int menuChoice;
+    int hasSave;
     int deckPosition;
     int playerCards;
     int dealerCards;
     int playerTotal;
     int dealerTotal;
 
-    int playing = 1;
+    int playing;
     int playerTurn;
 
     createDeck(deck);
 
     printf("Welcome to Blackjack!\n");
 
-    while (playing == 1 && balance > 0){
-        printf("\nCurrent balance: $%d\n", balance);
+    // Main menu
+    while (1){
 
-        // Player places a bet
-        printf("Enter your bet: $");
-        bet = getInput();
+        FILE *file = fopen("balance.txt", "r");
 
-        while (bet <= 0 || bet > balance){
-            printf("Invalid bet. Enter another amount: $");
-            bet = getInput();
+        hasSave = (file != NULL);
+
+        if (file != NULL){
+            fclose(file);
         }
 
-        // Shuffles deck and reset round
-        shuffleDeck(deck);
+        printf("\n========== BLACKJACK ==========\n");
 
-        deckPosition = 0;
-        playerCards = 0;
-        dealerCards = 0;
-
-        // Deals two cards to player and dealer
-        playerHand[playerCards] = deck[deckPosition++];
-        playerCards++;
-
-        dealerHand[dealerCards] = deck[deckPosition++];
-        dealerCards++;
-
-        playerHand[playerCards] = deck[deckPosition++];
-        playerCards++;
-
-        dealerHand[dealerCards] = deck[deckPosition++];
-        dealerCards++;
-
-        // Display player's cards
-        printf("\nYour hand:\n");
-        displayHand(playerHand, playerCards);
-
-        // Display dealer's first card
-        printf("\nDealer's hand:\n");
-        displayCard(dealerHand[0]);
-        printf("[Hidden Card]\n");
-
-        // Player's turn
-        playerTotal = calculateTotal(playerHand, playerCards);
-        playerTurn = 1;
-
-        while (playerTotal < 21 && playerTurn == 1){
-            printf("\nYour total: %d\n", playerTotal);
-
-            printf("1. Hit\n");
-            printf("2. Stand\n");
-            printf("Choose: ");
-
-            choice = getInput();
-
-            if (choice == 1){
-                // Deal another card
-                playerHand[playerCards] = deck[deckPosition++];
-                playerCards++;
-
-                printf("\nYou drew:\n");
-                displayCard(playerHand[playerCards - 1]);
-
-                playerTotal = calculateTotal(playerHand, playerCards);
-            }
-            else if (choice == 2){
-                playerTurn = 0;
-            }
-            else{
-                printf("Invalid choice.\n");
-            }
-        }
-
-        // Check if player busted
-        if (playerTotal > 21){
-            printf("\nYou busted!\n");
-            balance -= bet;
+        if (hasSave){
+            printf("1. Continue Game ($%d)\n", loadBalance());
         }
         else{
-            // Dealer's turn
-            printf("\nDealer's hand:\n");
-            displayHand(dealerHand, dealerCards);
+            printf("1. Continue Game (No saved game)\n");
+        }
 
-            dealerTotal = calculateTotal(dealerHand, dealerCards);
+        printf("2. New Game\n");
+        printf("3. View Scoreboard\n");
+        printf("4. Exit\n");
+        printf("Choose: ");
 
-            // Dealer must hit until reaching 17
-            while (dealerTotal < 17){
-                dealerHand[dealerCards] = deck[deckPosition++];
-                dealerCards++;
+        menuChoice = getInput();
 
-                printf("\nDealer drew:\n");
-                displayCard(dealerHand[dealerCards - 1]);
+        // Continue saved game
+        if (menuChoice == 1){
 
-                dealerTotal = calculateTotal(dealerHand, dealerCards);
-            }
-
-            // Display final hands
-            printf("\nYour final hand:\n");
-            displayHand(playerHand, playerCards);
-
-            printf("\nDealer's final hand:\n");
-            displayHand(dealerHand, dealerCards);
-
-            // Determine winner
-            if (dealerTotal > 21){
-                printf("\nDealer busted! You win!\n");
-                balance += bet;
-            }
-            else if (playerTotal > dealerTotal){
-                printf("\nYou win!\n");
-                balance += bet;
-            }
-            else if (playerTotal < dealerTotal){
-                printf("\nDealer wins!\n");
-                balance -= bet;
+            if (hasSave){
+                balance = loadBalance();
+                playing = 1;
             }
             else{
-                printf("\nIt's a tie!\n");
+                printf("No saved game found.\n");
+                continue;
             }
         }
 
-        // Save balance after each round
-        saveBalance(balance);
+        // Start a new game
+        else if (menuChoice == 2){
 
-        printf("\nYour new balance: $%d\n", balance);
+            if (hasSave){
+                printf("This will erase your saved game.\n");
+                printf("1. Start new game\n");
+                printf("2. Cancel\n");
+                printf("Choose: ");
 
-        // Ask if player wants another round
-        if (balance > 0){
-            printf("\nPlay another round?\n");
-            printf("1. Yes\n");
-            printf("2. No\n");
-            printf("Choose: ");
+                choice = getInput();
 
-            choice = getInput();
+                if (choice != 1){
+                    continue;
+                }
+            }
 
-            if (choice != 1){
+            balance = STARTING_BALANCE;
+            playing = 1;
+
+            remove("balance.txt");
+
+            printf("\nStarting a new game with $%d!\n", balance);
+        }
+
+        // View scoreboard
+        else if (menuChoice == 3){
+            showScoreboard();
+            continue;
+        }
+
+        // Exit
+        else if (menuChoice == 4){
+            break;
+        }
+
+        else{
+            printf("Invalid choice.\n");
+            continue;
+        }
+
+        // Blackjack game
+        while (playing == 1 && balance > 0){
+
+            printf("\nCurrent balance: $%d\n", balance);
+
+            // Player places a bet
+            printf("Enter your bet: $");
+            bet = getInput();
+
+            while (bet <= 0 || bet > balance){
+                printf("Invalid bet. Enter another amount: $");
+                bet = getInput();
+            }
+
+            // Shuffle deck and reset round
+            shuffleDeck(deck);
+
+            deckPosition = 0;
+            playerCards = 0;
+            dealerCards = 0;
+
+            // Deal two cards to player and dealer
+            playerHand[playerCards] = deck[deckPosition++];
+            playerCards++;
+
+            dealerHand[dealerCards] = deck[deckPosition++];
+            dealerCards++;
+
+            playerHand[playerCards] = deck[deckPosition++];
+            playerCards++;
+
+            dealerHand[dealerCards] = deck[deckPosition++];
+            dealerCards++;
+
+            // Display player's cards
+            printf("\nYour hand:\n");
+            displayHand(playerHand, playerCards);
+
+            // Display dealer's first card
+            printf("\nDealer's hand:\n");
+            displayCard(dealerHand[0]);
+            printf("[Hidden Card]\n");
+
+            // Player's turn
+            playerTotal = calculateTotal(playerHand, playerCards);
+            playerTurn = 1;
+
+            while (playerTotal < 21 && playerTurn == 1){
+
+                printf("\nYour total: %d\n", playerTotal);
+
+                printf("1. Hit\n");
+                printf("2. Stand\n");
+                printf("Choose: ");
+
+                choice = getInput();
+
+                if (choice == 1){
+
+                    playerHand[playerCards] = deck[deckPosition++];
+                    playerCards++;
+
+                    printf("\nYou drew:\n");
+                    displayCard(playerHand[playerCards - 1]);
+
+                    playerTotal = calculateTotal(playerHand, playerCards);
+                }
+
+                else if (choice == 2){
+                    playerTurn = 0;
+                }
+
+                else{
+                    printf("Invalid choice.\n");
+                }
+            }
+
+            // Check if player busted
+            if (playerTotal > 21){
+
+                printf("\nYou busted!\n");
+                balance -= bet;
+            }
+
+            else{
+
+                // Dealer's turn
+                printf("\nDealer's hand:\n");
+                displayHand(dealerHand, dealerCards);
+
+                dealerTotal = calculateTotal(dealerHand, dealerCards);
+
+                // Dealer must hit until reaching 17
+                while (dealerTotal < 17){
+
+                    dealerHand[dealerCards] = deck[deckPosition++];
+                    dealerCards++;
+
+                    printf("\nDealer drew:\n");
+                    displayCard(dealerHand[dealerCards - 1]);
+
+                    dealerTotal = calculateTotal(dealerHand, dealerCards);
+                }
+
+                // Display final hands
+                printf("\nYour final hand:\n");
+                displayHand(playerHand, playerCards);
+
+                printf("\nDealer's final hand:\n");
+                displayHand(dealerHand, dealerCards);
+
+                // Determine winner
+                if (dealerTotal > 21){
+
+                    printf("\nDealer busted! You win!\n");
+                    balance += bet;
+                }
+
+                else if (playerTotal > dealerTotal){
+
+                    printf("\nYou win!\n");
+                    balance += bet;
+                }
+
+                else if (playerTotal < dealerTotal){
+
+                    printf("\nDealer wins!\n");
+                    balance -= bet;
+                }
+
+                else{
+                    printf("\nIt's a tie!\n");
+                }
+            }
+
+            // Save balance after each round
+            saveBalance(balance);
+
+            printf("\nYour new balance: $%d\n", balance);
+
+            // Ask if player wants another round
+            if (balance > 0){
+
+                printf("\nPlay another round?\n");
+                printf("1. Yes\n");
+                printf("2. No\n");
+                printf("Choose: ");
+
+                choice = getInput();
+
+                if (choice != 1){
+                    playing = 0;
+                }
+            }
+
+            else{
+                printf("\nYou ran out of money!\n");
                 playing = 0;
             }
         }
-        else{
-            printf("\nYou ran out of money!\n");
-        }
-    }
 
-    // Save balance before exiting
-    saveBalance(balance);
+        // Save completed run to scoreboard
+        addScore(balance);
+
+        // Remove completed game save
+        remove("balance.txt");
+
+        printf("\nYour run has been added to the scoreboard!\n");
+    }
 
     // Free allocated memory
     free(deck);

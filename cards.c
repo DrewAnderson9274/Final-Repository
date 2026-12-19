@@ -6,7 +6,10 @@
 // contains functions to create the deck, shuffle the deck, and to calc and display the card totals.
 
 //creates the deck of 52 cards, an array of cards is sent to it, and it recieves nothing.
+//this also includes the new macro I learned that wasnt covered in class or I didnt already know. The assert macro, which checks that a condition is true while the program runs.
 void createDeck(card deck[]){
+
+    assert(deck != NULL);
 
     char suit[4][10] = {
         "Hearts", "Spades", "Diamonds", "Clubs"
@@ -70,6 +73,9 @@ void displayHand(card hand[], int size){
 int calculateTotal(card hand[], int size){
     int total = 0;
     int aces = 0;
+    
+    assert(hand != NULL);
+    assert(size >= 0 && size <= 52);
 
     for (int i = 0; i < size; i++){
         total += hand[i].value;
