@@ -3,8 +3,9 @@
 #include <stdlib.h>
 #include <time.h>
 #include "cards.h"
+// contains functions to create the deck, shuffle the deck, and to calc and display the card totals.
 
-//creates the deck
+//creates the deck of 52 cards, an array of cards is sent to it, and it recieves nothing.
 void createDeck(card deck[]){
 
     char suit[4][10] = {
@@ -21,24 +22,26 @@ void createDeck(card deck[]){
     
     int position = 0;
 
-      for (int i = 0; i < 4; i++){
-        
+    card *ptr = deck;
+
+    for (int i = 0; i < 4; i++){
         for (int j = 0; j < 13; j++){
-            strcpy(deck[position].suit, suit[i]);
-            strcpy(deck[position].name, name[j]);
 
-            deck[position].value = value[j];
+            strcpy(ptr->suit, suit[i]);
+            strcpy(ptr->name, name[j]);
 
-            position++;
+            ptr->value = value[j];
+
+            ptr++;
+
         }
     }
 }
 
-//shuffles the deck
+//shuffles the deck, recieves the deck and returns nothing
 void shuffleDeck(card deck[]){
 
-    for (int i = 51; i > 0; i--)
-    {
+    for (int i = 51; i > 0; i--){
         int randomPosition = rand() % (i + 1);
 
         card temp = deck[i];
@@ -48,12 +51,12 @@ void shuffleDeck(card deck[]){
     }
 }
 
-//displays a card
+//displays a card, recieves the card structure
 void displayCard(card Card1){
     printf("%s of %s\n", Card1.name, Card1.suit);
 }
 
-//displays the current hand
+//displays the current hand, it recieves an array of cards and its size, and returns the hands.
 void displayHand(card hand[], int size){
 
     for (int i = 0; i < size; i++){
@@ -63,7 +66,7 @@ void displayHand(card hand[], int size){
     printf("Total: %d\n", calculateTotal(hand, size));
 }
 
-// Calculates the total value of a hand
+// Calculates the total value of a hand, recieves the array of cards and returns its value.
 int calculateTotal(card hand[], int size){
     int total = 0;
     int aces = 0;
@@ -71,8 +74,7 @@ int calculateTotal(card hand[], int size){
     for (int i = 0; i < size; i++){
         total += hand[i].value;
 
-        if (strcmp(hand[i].name, "Ace") == 0)
-        {
+        if (strcmp(hand[i].name, "Ace") == 0){
             aces++;
         }
     }

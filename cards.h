@@ -1,3 +1,4 @@
+// Contains the card structure and function declarations
 #ifndef CARDS_H
 #define CARDS_H
 
