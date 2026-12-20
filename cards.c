@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include "cards.h"
+#include <assert.h>
 // contains functions to create the deck, shuffle the deck, and to calc and display the card totals.
 
 //creates the deck of 52 cards, an array of cards is sent to it, and it recieves nothing.
@@ -22,8 +23,6 @@ void createDeck(card deck[]){
     int value[13] = { 
     11, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10
     };
-    
-    int position = 0;
 
     card *ptr = deck;
 
@@ -73,7 +72,7 @@ void displayHand(card hand[], int size){
 int calculateTotal(card hand[], int size){
     int total = 0;
     int aces = 0;
-    
+
     assert(hand != NULL);
     assert(size >= 0 && size <= 52);
 

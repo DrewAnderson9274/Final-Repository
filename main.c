@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include "cards.h"
+#include <assert.h>
 
 #define STARTING_BALANCE 500
 #define SCORE_LIMIT 10
